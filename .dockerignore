@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+*.iml
+README.md
+Dockerfile
+.dockerignore
+src
+pom.xml
+target/*
+!target/spring-boot-github-actions-demo-1.0.0.jar
