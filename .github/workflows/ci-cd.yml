@@ -23,8 +23,22 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Run unit tests and package JAR
-        run: mvn --batch-mode clean verify
+      - name: Run unit tests and package JAR (retry on Maven Central rate limits)
+        shell: bash
+        run: |
+          for attempt in {1..5}; do
+            echo "Maven build attempt ${attempt}/5"
+            if mvn --batch-mode -Dmaven.wagon.http.retryHandler.count=5 clean verify; then
+              exit 0
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "Maven build failed after 5 attempts."
+              exit 1
+            fi
+            delay=$((attempt * 20))
+            echo "Build failed; waiting ${delay} seconds before retrying..."
+            sleep "${delay}"
+          done
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Build Docker image
