@@ -11,6 +11,10 @@ permissions:
   contents: read
   pull-requests: read
 
+env:
+  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  SONAR_ORGANIZATION: ${{ env.SONAR_ORGANIZATION }}
+
 jobs:
   test-build-deploy:
     name: Test, Analyze, Quality Gate and Run Docker
@@ -46,7 +50,7 @@ jobs:
           done
 
       - name: SonarCloud code analysis
-        if: ${{ secrets.SONAR_TOKEN != '' && vars.SONAR_ORGANIZATION != '' }}
+        if: ${{ env.SONAR_TOKEN != '' && env.SONAR_ORGANIZATION != '' }}
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -69,7 +73,7 @@ jobs:
           SONAR_HOST_URL: https://sonarcloud.io
 
       - name: Explain skipped SonarCloud analysis
-        if: ${{ secrets.SONAR_TOKEN == '' || vars.SONAR_ORGANIZATION == '' }}
+        if: ${{ env.SONAR_TOKEN == '' || env.SONAR_ORGANIZATION == '' }}
         run: |
           echo "::warning::SonarCloud analysis and Quality Gate were skipped."
           echo "Configure the SONAR_TOKEN repository secret and SONAR_ORGANIZATION repository variable to enable them."
